@@ -10,7 +10,9 @@ class ArticleForm(forms.Form):
     
     def clean_title(self):
         title=self.cleaned_data.get('title')
+        print(title)
         if not title.istitle():
+
             raise forms.ValidationError("titleda katta harf bo'lishi kerak! ")
         
         return title

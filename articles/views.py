@@ -1,10 +1,13 @@
 from django.shortcuts import render, get_list_or_404, redirect
 from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth import authenticate, login, logout
 
 from .forms import ArticleForm
 
 from .models import Article, Category
+
+
 class HomeView(View):
     
     def get(self, request):
@@ -12,19 +15,19 @@ class HomeView(View):
         contex={
             'articles':data,
         }
-        return render(request,'main/index.html',context=contex)
+        return render(request,'articles/index.html',context=contex)
     
     def post(self, request):
-        return render(request,'main/index.html')
+        return render(request,'articles/index.html')
 
 
 class ArticleView(View):
     def get(self, request):
         
-        return render(request,'main/articles.html')
+        return render(request,'articles/articles.html')
     
     def post(self, request):
-        return render(request,'main/articles.html')
+        return render(request,'articles/articles.html')
     
 
 
@@ -38,7 +41,7 @@ class ArticleCreateView(LoginRequiredMixin,View):
             'form':ArticleForm(),
             }
         
-        return render(request,'main/create.html',context=data)
+        return render(request,'articles/create.html',context=data)
     
     def post(self, request):
         data=ArticleForm(data=request.POST,files=request.FILES)
@@ -56,8 +59,23 @@ class ArticleCreateView(LoginRequiredMixin,View):
                 image=image,
                 author=request.user
             )
-            return redirect("home")
+            return redirect("articles")
         
-        return render(request,'main/create.html',{"form":data})
+        return render(request,'articles/create.html',{"form":data})
     
 
+class LoginView(View):
+    def get(self, request):
+        return render(request, 'articles/auth/login.html')
+
+    def post(self,request):
+        username = request.POST.get("username")
+        password = request.POST.get("password")
+
+        user = authenticate(username = username, password = password)
+
+        if user:
+            login(request,user)
+            return redirect("")
+        
+        # return render(request, 'articles/auth/login.html')
